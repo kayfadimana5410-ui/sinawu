@@ -32,7 +32,8 @@ function getOptionText(item, letter) {
 
 const TYPE_LABELS = {
   multiple_choice: 'Pilihan Ganda',
-  flashcard: 'Flashcard',
+  game_card: 'Game Card',
+  flashcard: 'Game Card',
   conversion: 'Konversi Jawa → Latin',
   matching: 'Menjodohkan (Tarik Garis)',
 };
@@ -173,7 +174,7 @@ export function HasilKuisPage() {
                     <span className="aksara-jawa text-2xl text-[#35251E] px-1">
                       {item.character}
                     </span>
-                  ) : (
+                  ) : item.character ? (
                     <AksaraGlyph
                       character={item.character}
                       slug={item.slug || ''}
@@ -182,6 +183,10 @@ export function HasilKuisPage() {
                       size="sm"
                       className="text-[#35251E]"
                     />
+                  ) : (
+                    <span className="aksara-jawa text-2xl text-[#35251E] px-1">
+                      {item[`option_${item.correct_answer?.toLowerCase()}`] || '?'}
+                    </span>
                   )}
                 </div>
 
@@ -236,6 +241,45 @@ export function HasilKuisPage() {
                     </div>
                   )}
 
+                  {qType === 'game_card' && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+                      <div
+                        className={`rounded-lg px-3 py-2 border ${
+                          item.userAnswer?.analysisOk
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                            : 'bg-rose-50 border-rose-200 text-rose-950'
+                        }`}
+                      >
+                        <span className="block text-[11px] opacity-80">1. Analisismu:</span>
+                        <strong className="font-semibold">
+                          {item.userAnswer?.analysisChoice || '-'}
+                        </strong>
+                        {!item.userAnswer?.analysisOk && (
+                          <span className="block text-[11px] mt-0.5">
+                            Seharusnya: {item.correctAnalysis}
+                          </span>
+                        )}
+                      </div>
+                      <div
+                        className={`rounded-lg px-3 py-2 border ${
+                          item.userAnswer?.readingOk
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                            : 'bg-rose-50 border-rose-200 text-rose-950'
+                        }`}
+                      >
+                        <span className="block text-[11px] opacity-80">2. Bacaanmu:</span>
+                        <strong className="font-semibold">
+                          “{item.userAnswer?.readingInput || '-'}”
+                        </strong>
+                        {!item.userAnswer?.readingOk && (
+                          <span className="block text-[11px] mt-0.5">
+                            Kunci: {item.title} — “{item.latin_reading}”
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
                   {qType === 'flashcard' && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
                       <div
@@ -245,11 +289,9 @@ export function HasilKuisPage() {
                             : 'bg-rose-50 border-rose-200 text-rose-950'
                         }`}
                       >
-                        <span className="block text-[11px] opacity-80">Status Ingatanmu:</span>
+                        <span className="block text-[11px] opacity-80">Jawabanmu:</span>
                         <strong className="font-semibold">
-                          {item.userAnswer === 'remembered'
-                            ? 'Benar, Saya Ingat'
-                            : 'Belum Ingat'}
+                          {item.userAnswer === 'remembered' ? 'Iya, Betul' : 'Tidak, Salah'}
                         </strong>
                       </div>
                       <div className="rounded-lg px-3 py-2 border bg-emerald-50/70 border-emerald-200 text-emerald-950">

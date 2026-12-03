@@ -1,4 +1,4 @@
--- SINAWU — Seed Data (Categories, 75 Materials, 40 Quiz Questions)
+-- SINAWU — Seed Data (Categories, 75 Materials, 50 Quiz Questions)
 -- Jalankan setelah supabase/schema.sql pada SQL Editor Supabase.
 
 INSERT INTO public.categories (id, name, description) VALUES
@@ -92,7 +92,7 @@ INSERT INTO public.questions (id, category_id, question, character, option_a, op
   (1, 1, 'Bagaimana cara membaca aksara Jawa berikut ini?', 'ꦲ', 'Ha', 'Na', 'Ca', 'Ka', 'A', 'Aksara ꦲ adalah aksara pertama dalam deret Hanacaraka yang dibaca "ha" (atau "a" di awal kata).'),
   (2, 1, 'Aksara Jawa di bawah ini berbunyi...', 'ꦕ', 'Ra', 'Ca', 'Da', 'Sa', 'B', 'Aksara ꦕ adalah aksara Ca, menempati urutan ketiga setelah Ha dan Na.'),
   (3, 1, 'Karakter berikut melambangkan suku kata apa?', 'ꦏ', 'Ga', 'Ba', 'Ka', 'Ta', 'C', 'Aksara ꦏ adalah Ka, penutup baris pertama "Ha Na Ca Ra Ka".'),
-  (4, 1, 'Aksara manakah yang memiliki bunyi sengau velar "nga"?', 'ꦔ', 'Nya', 'Na', 'Ma', 'Nga', 'D', 'Aksara ꦔ adalah Nga, aksara kedua puluh sekaligus penutup deret Hanacaraka.'),
+  (4, 1, 'Aksara manakah yang memiliki bunyi sengau velar "nga"?', '', 'ꦚ', 'ꦤ', 'ꦩ', 'ꦔ', 'D', 'Aksara ꦔ adalah Nga, aksara kedua puluh sekaligus penutup deret Hanacaraka.'),
   (5, 1, 'Apa bunyi dari aksara dasar berikut?', 'ꦝ', 'Da', 'Dha', 'Tha', 'Ja', 'B', 'Aksara ꦝ adalah Dha (retrofleks, lidah menyentuh langit-langit), berbeda dari Da (ꦢ) yang dental.'),
   (6, 1, 'Bagaimana bacaan dari aksara berikut ini?', 'ꦚ', 'Nya', 'Ya', 'Nga', 'Ma', 'A', 'Aksara ꦚ adalah Nya, penutup baris ketiga "Pa Dha Ja Ya Nya".'),
   (7, 1, 'Rangkaian aksara "ꦲꦤꦕꦫꦏ" dibaca...', 'ꦲꦤꦕꦫꦏ', 'Da ta sa wa la', 'Pa dha ja ya nya', 'Ha na ca ra ka', 'Ma ga ba tha nga', 'C', 'Lima aksara tersebut adalah urutan awal carakan Jawa: Ha (ꦲ), Na (ꦤ), Ca (ꦕ), Ra (ꦫ), Ka (ꦏ).'),
@@ -108,14 +108,14 @@ INSERT INTO public.questions (id, category_id, question, character, option_a, op
   (17, 2, 'Fungsi utama sandhangan Pangkon (꧀) adalah...', 'ꦏ꧀', 'Mengubah vokal menjadi pepet', 'Menyisipkan bunyi -ya', 'Mematikan vokal bawaan aksara', 'Mengubah vokal menjadi o', 'C', 'Pangkon (꧀) mematikan vokal /a/ pada aksara induk sehingga tersisa bunyi konsonannya saja.'),
   (18, 2, 'Sandhangan Cakra (ꦿ) pada "ꦏꦿ" berfungsi menyisipkan bunyi...', 'ꦏꦿ', '-ra (kra)', '-ya (kya)', '-rê (krê)', '-ng (kang)', 'A', 'Cakra (ꦿ) adalah sandhangan wyanjana yang menyisipkan konsonan /r/, sehingga Ka + Cakra dibaca "kra".'),
   (19, 3, 'Mengapa dalam Aksara Jawa diperlukan Aksara Pasangan di tengah kata/kalimat?', 'ꦏ꧀ꦤ', 'Untuk menulis angka agar tidak tertukar huruf', 'Untuk mematikan vokal aksara sebelumnya tanpa pangkon di tengah kalimat', 'Untuk menggantikan huruf kapital pada nama orang', 'Untuk menandai akhir sebuah paragraf', 'B', 'Pangkon umumnya tidak dipakai di tengah kalimat; sebagai gantinya digunakan pasangan untuk mematikan vokal aksara sebelumnya.'),
-  (20, 3, 'Pada rangkaian "ꦏ꧀ꦲ" (k-ha), pasangan apakah yang mengikutinya?', 'ꦏ꧀ꦲ', 'Pasangan Ha', 'Pasangan Na', 'Pasangan Ca', 'Pasangan Ra', 'A', 'Rangkaian tersebut adalah aksara Ka (ꦏ) yang dimatikan oleh Pasangan Ha (꧀ꦲ), ditulis di samping kanan.'),
+  (20, 3, 'Pada rangkaian berikut ini, aksara Ka dimatikan oleh pasangan apa?', 'ꦏ꧀ꦲ', 'Pasangan Ha', 'Pasangan Na', 'Pasangan Ca', 'Pasangan Ra', 'A', 'Rangkaian tersebut adalah aksara Ka (ꦏ) yang dimatikan oleh Pasangan Ha (꧀ꦲ), ditulis di samping kanan.'),
   (21, 3, 'Tiga pasangan Aksara Jawa yang penulisannya diletakkan di sebelah KANAN aksara induk adalah...', 'ꦏ꧀ꦱ', 'Ha, Sa, dan Pa', 'Na, Ca, dan Ra', 'Ka, Da, dan Ta', 'Ma, Ga, dan Ba', 'A', 'Pasangan Ha (꧀ꦲ), Sa (꧀ꦱ), dan Pa (꧀ꦥ) ditulis sejajar di sebelah kanan aksara yang dipasangi, bukan di bawah.'),
   (22, 3, 'Rangkaian Ka + Pasangan Na berikut ini dibaca...', 'ꦏ꧀ꦤ', 'Ka-na', 'K-na', 'K-ra', 'K-ma', 'B', 'Vokal /a/ pada Ka dimatikan oleh Pasangan Na sehingga dibaca "k-na".'),
   (23, 3, 'Rangkaian berikut menggunakan pasangan dari aksara...', 'ꦏ꧀ꦗ', 'Pasangan Ya', 'Pasangan Ja', 'Pasangan Ga', 'Pasangan Ba', 'B', 'Rangkaian ꦏ꧀ꦗ memadukan aksara Ka (ꦏ) dengan Pasangan Ja (꧀ꦗ) sehingga berbunyi "k-ja".'),
   (24, 3, 'Rangkaian berikut menggunakan pasangan dari aksara...', 'ꦏ꧀ꦩ', 'Pasangan Ma', 'Pasangan Nga', 'Pasangan La', 'Pasangan Wa', 'A', 'Rangkaian ꦏ꧀ꦩ memperlihatkan aksara Ka yang dipasangi Pasangan Ma (꧀ꦩ) di bagian bawahnya.'),
   (25, 4, 'Aksara Swara di bawah ini mewakili huruf vokal mandiri apa?', 'ꦄ', 'A', 'I', 'U', 'O', 'A', 'ꦄ adalah Aksara Swara A, digunakan untuk menulis vokal /a/ mandiri pada kata serapan atau nama.'),
   (26, 4, 'Karakter "ꦆ" adalah Aksara Swara untuk bunyi vokal...', 'ꦆ', 'A', 'I', 'U', 'E', 'B', 'ꦆ melambangkan Aksara Swara I, misalnya digunakan pada kata "Indonésia".'),
-  (27, 4, 'Karakter Aksara Swara U ditunjukkan oleh...', 'ꦈ', 'Swara E', 'Swara O', 'Swara U', 'Swara A', 'C', 'ꦈ adalah Aksara Swara U yang mewakili bunyi vokal /u/ mandiri tanpa sandhangan suku.'),
+  (27, 4, 'Karakter Aksara Swara U ditunjukkan oleh aksara...', '', 'ꦌ', 'ꦎ', 'ꦈ', 'ꦄ', 'C', 'ꦈ adalah Aksara Swara U yang mewakili bunyi vokal /u/ mandiri tanpa sandhangan suku.'),
   (28, 4, 'Aksara Swara "ꦎ" dibaca...', 'ꦎ', 'E', 'I', 'U', 'O', 'D', 'ꦎ adalah Aksara Swara O, dipakai misalnya untuk menulis bulan "Oktober".'),
   (29, 4, 'Manakah aturan yang benar mengenai Aksara Swara?', 'ꦌ', 'Wajib diberi sandhangan wulu agar berbunyi i', 'Tidak dapat diberi sandhangan swara lagi karena sudah berbunyi vokal mandiri', 'Berjumlah 20 huruf seperti Hanacaraka', 'Hanya digunakan untuk menuliskan bilangan ribuan', 'B', 'Aksara Swara (ꦄ, ꦆ, ꦈ, ꦌ, ꦎ) sudah melambangkan vokal mandiri sehingga tidak boleh ditambah sandhangan pengubah vokal.'),
   (30, 5, 'Angka Jawa berikut bernilai...', '꧑', '0', '1', '2', '7', 'B', 'Karakter ꧑ adalah Angka Jawa 1.'),
@@ -128,7 +128,17 @@ INSERT INTO public.questions (id, category_id, question, character, option_a, op
   (37, 6, 'Karakter "ꦯ" merupakan Aksara Murda untuk bunyi...', 'ꦯ', 'Na Murda', 'Sa Murda', 'Ga Murda', 'Nya Murda', 'B', 'ꦯ adalah Aksara Murda Sa, sering dipakai pada nama kota seperti Surakarta atau Surabaya.'),
   (38, 6, 'Karakter Aksara Murda "ꦦ" berpadanan dengan aksara dasar...', 'ꦦ', 'Pa', 'Ba', 'Ta', 'Na', 'A', 'ꦦ adalah Aksara Murda Pa (Pa Murda).'),
   (39, 6, 'Aksara Murda berikut adalah...', 'ꦨ', 'Ga Murda', 'Ba Murda', 'Ta Murda', 'Nya Murda', 'B', 'ꦨ adalah Aksara Murda Ba (Ba Murda), misalnya pada penulisan "Bandung".'),
-  (40, 6, 'Berapa jumlah Aksara Murda baku yang dipelajari pada kurikulum dasar SINAWU?', 'ꦟꦑꦡꦯ', '5 karakter', '8 karakter', '12 karakter', '20 karakter', 'B', 'Terdapat 8 Aksara Murda baku: Na (ꦟ), Ka (ꦑ), Ta (ꦡ), Sa (ꦯ), Pa (ꦦ), Nya (ꦘ), Ga (ꦓ), dan Ba (ꦨ).')
+  (40, 6, 'Berapa jumlah Aksara Murda baku yang dipelajari pada kurikulum dasar SINAWU?', 'ꦟꦑꦡꦯ', '5 karakter', '8 karakter', '12 karakter', '20 karakter', 'B', 'Terdapat 8 Aksara Murda baku: Na (ꦟ), Ka (ꦑ), Ta (ꦡ), Sa (ꦯ), Pa (ꦦ), Nya (ꦘ), Ga (ꦓ), dan Ba (ꦨ).'),
+  (41, 1, 'Manakah aksara "Dha" (retrofleks) yang berbeda dari "Da" (ꦢ)?', '', 'ꦢ', 'ꦝ', 'ꦠ', 'ꦛ', 'B', 'ꦝ adalah aksara Dha (retrofleks), sedangkan ꦢ adalah Da, ꦠ adalah Ta, dan ꦛ adalah Tha.'),
+  (42, 1, 'Manakah aksara "Wa" di antara karakter yang mirip berikut?', '', 'ꦥ', 'ꦢ', 'ꦮ', 'ꦗ', 'C', 'ꦮ adalah Wa (bagian kanan melengkung menutup ke atas), berbeda dengan Pa (ꦥ) yang terbuka.'),
+  (43, 2, 'Kata beraksara Jawa "ꦱꦼꦒ" dibaca...', 'ꦱꦼꦒ', 'Sega (nasi)', 'Séga', 'Sigi', 'Suga', 'A', 'Sa (ꦱ) + Pepet (ꦼ) = sê, diikuti Ga (ꦒ) menjadi "sega" (berarti nasi).'),
+  (44, 2, 'Kata "ꦏꦺꦴꦥꦶ" dibaca...', 'ꦏꦺꦴꦥꦶ', 'Kapi', 'Kopi', 'Kepé', 'Kupi', 'B', 'Ka + Taling Tarung (ꦏꦺꦴ = ko) diikuti Pa + Wulu (ꦥꦶ = pi) membentuk kata "kopi".'),
+  (45, 2, 'Manakah penulisan Aksara Jawa yang tepat untuk kata "pasar"?', '', 'ꦥꦱꦃ', 'ꦥꦱꦁ', 'ꦥꦱꦂ', 'ꦥꦱꦿ', 'C', 'Penutup bunyi -r menggunakan sandhangan Layar (ꦂ), sehingga "pasar" ditulis ꦥꦱꦂ.'),
+  (46, 3, 'Kata berpasangan "ꦧꦥꦏ꧀ꦏꦸ" dibaca...', 'ꦧꦥꦏ꧀ꦏꦸ', 'Bapaku', 'Bapakku', 'Bapake', 'Bapaknya', 'B', 'Ba (ꦧ) + Pa (ꦥ) + Ka (ꦏ) dimatikan dengan Pasangan Ka + Suku (꧀ꦏꦸ) sehingga dibaca "bapakku".'),
+  (47, 3, 'Rangkaian "ꦢꦭꦤ꧀ꦲꦚꦂ" dibaca...', 'ꦢꦭꦤ꧀ꦲꦚꦂ', 'Dalan alus', 'Dalan anyar', 'Dalan amba', 'Dalan apik', 'B', 'Da+La+Na dimatikan Pasangan Ha (dibaca dalan) lalu Nya+Layar (anyar) = "dalan anyar" (jalan baru).'),
+  (48, 5, 'Bilangan Jawa "꧇꧑꧙꧔꧕꧇" melambangkan angka tahun...', '꧇꧑꧙꧔꧕꧇', '1942', '1945', '1954', '1965', 'B', 'Terdiri dari digit Jawa 1 (꧑), 9 (꧙), 4 (꧔), dan 5 (꧕) = 1945.'),
+  (49, 6, 'Penulisan nama kota "ꦯꦸꦫꦏꦂꦠ" dibaca...', 'ꦯꦸꦫꦏꦂꦠ', 'Surabaya', 'Surakarta', 'Semarang', 'Salatiga', 'B', 'Murda Sa+Suku (Su) + Ra + Ka+Layar (kar) + Ta = "Surakarta".'),
+  (50, 4, 'Kata beraksara Swara "ꦎꦏ꧀ꦠꦺꦴꦧꦼꦂ" dibaca...', 'ꦎꦏ꧀ꦠꦺꦴꦧꦼꦂ', 'Agustus', 'Oktober', 'April', 'Empat', 'B', 'Swara O (ꦎ) + Ka + Pasangan Ta+Taling Tarung (kto) + Ba+Pepet+Layar (bêr) = "Oktober".')
 ON CONFLICT (id) DO UPDATE SET question = EXCLUDED.question, character = EXCLUDED.character, option_a = EXCLUDED.option_a, option_b = EXCLUDED.option_b, option_c = EXCLUDED.option_c, option_d = EXCLUDED.option_d, correct_answer = EXCLUDED.correct_answer, explanation = EXCLUDED.explanation;
 
 SELECT setval(pg_get_serial_sequence('public.categories', 'id'), (SELECT COALESCE(MAX(id), 1) FROM public.categories));

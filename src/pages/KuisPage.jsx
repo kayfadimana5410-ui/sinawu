@@ -16,11 +16,12 @@ import { AksaraGlyph } from '../components/AksaraGlyph';
 import { ManuscriptFrame } from '../components/Ornaments';
 import {
   ConversionQuestion,
-  FlashcardQuestion,
+  GameCardQuestion,
   LineMatchingQuestion,
 } from '../components/QuizInteractiveBlocks';
 import { useLearning } from '../context/useLearning';
 import { CONVERSION_QUESTIONS, isConversionAnswerCorrect } from '../data/conversionQuestions';
+import { buildGameCardFromMaterial } from '../data/gameCardBuilder';
 import { fetchQuestions, saveQuizResult } from '../services/api';
 
 const QUIZ_LENGTH = 10;
@@ -29,10 +30,10 @@ const FORMAT_OPTIONS = [
   {
     id: 'mixed',
     label: 'Campuran Semua Tipe (Direkomendasikan)',
-    desc: 'Pilihan Ganda, Flashcard, Konversi Jawa → Latin, dan Menjodohkan Tarik Garis.',
+    desc: 'Pilihan Ganda, Game Card, Konversi Jawa → Latin, dan Menjodohkan Tarik Garis.',
   },
   { id: 'multiple_choice', label: 'Pilihan Ganda Saja', desc: '10 soal pilihan A–D.' },
-  { id: 'flashcard', label: 'Flashcard Saja', desc: '10 kartu uji ingatan bolak-balik.' },
+  { id: 'game_card', label: 'Game Card Saja', desc: '10 kartu identifikasi & analisis aksara.' },
   { id: 'conversion', label: 'Konversi Jawa → Latin Saja', desc: '10 soal mengetik bacaan Latin.' },
   { id: 'matching', label: 'Menjodohkan (Tarik Garis) Saja', desc: '10 papan menjodohkan 4 pasang aksara.' },
 ];
@@ -87,25 +88,13 @@ function generateMultipleChoiceFallbacks(categoryId, allMaterials, count) {
   return generated;
 }
 
-function buildFlashcardQuestions(pool, count, categories) {
+function buildGameCardQuestions(pool, count, categories) {
   const picked = [];
   const shuffled = shuffleArray(pool);
   for (let i = 0; i < count; i++) {
     const mat = shuffled[i % shuffled.length];
     const cat = categories.find((c) => Number(c.id) === Number(mat.category_id));
-    picked.push({
-      id: `fc-${mat.id}-${i}`,
-      type: 'flashcard',
-      category_id: mat.category_id,
-      category_slug: mat.category_slug || cat?.slug || '',
-      slug: mat.slug,
-      title: mat.title,
-      character: getDisplayChar(mat),
-      latin_reading: mat.latin_reading,
-      example: mat.example,
-      question: `Ingat nama dan bunyi ${cat?.name || 'Aksara Jawa'} berikut:`,
-      explanation: mat.content,
-    });
+    picked.push(buildGameCardFromMaterial(mat, cat, i));
   }
   return picked;
 }
@@ -148,8 +137,22 @@ function buildConversionQuestions(categoryId, pool, count) {
 function buildMatchingQuestions(pool, allMaterials, count, categories) {
   const basePool = pool.length >= 4 ? pool : allMaterials;
   const boards = [];
+  const shuffledCats = shuffleArray(categories);
+
   for (let i = 0; i < count; i++) {
-    const fourItems = shuffleArray(basePool)
+    // Jika mode campuran semua materi, ambil 4 item dari kategori yang sama agar lebih menantang
+    let boardPool = basePool;
+    if (pool.length === allMaterials.length && shuffledCats.length > 0) {
+      const pickedCat = shuffledCats[i % shuffledCats.length];
+      const sameCat = allMaterials.filter(
+        (m) => Number(m.category_id) === Number(pickedCat.id)
+      );
+      if (sameCat.length >= 4) {
+        boardPool = sameCat;
+      }
+    }
+
+    const fourItems = shuffleArray(boardPool)
       .slice(0, 4)
       .map((mat) => {
         const cat = categories.find((c) => Number(c.id) === Number(mat.category_id));
@@ -226,8 +229,8 @@ export function KuisPage() {
         QUIZ_LENGTH - mc.length
       );
       sessionQuestions = shuffleArray([...mc, ...fallback]);
-    } else if (quizFormat === 'flashcard') {
-      sessionQuestions = buildFlashcardQuestions(categoryPool, QUIZ_LENGTH, categories);
+    } else if (quizFormat === 'game_card' || quizFormat === 'flashcard') {
+      sessionQuestions = buildGameCardQuestions(categoryPool, QUIZ_LENGTH, categories);
     } else if (quizFormat === 'conversion') {
       sessionQuestions = buildConversionQuestions(selectedCategoryId, categoryPool, QUIZ_LENGTH);
     } else if (quizFormat === 'matching') {
@@ -238,21 +241,21 @@ export function KuisPage() {
         categories
       );
     } else {
-      // Campuran 4 Tipe: 4 Pilihan Ganda + 2 Flashcard + 2 Konversi + 2 Menjodohkan = 10 soal
+      // Campuran 4 Tipe: 4 Pilihan Ganda + 2 Game Card + 2 Konversi + 2 Menjodohkan = 10 soal
       const mcPicked = shuffleArray(bank).slice(0, 4).map(enrichMC);
       const mcFallback = generateMultipleChoiceFallbacks(
         selectedCategoryId,
         materials,
         4 - mcPicked.length
       );
-      const fcPicked = buildFlashcardQuestions(categoryPool, 2, categories);
+      const gcPicked = buildGameCardQuestions(categoryPool, 2, categories);
       const convPicked = buildConversionQuestions(selectedCategoryId, categoryPool, 2);
       const matchPicked = buildMatchingQuestions(categoryPool, materials, 2, categories);
 
       sessionQuestions = shuffleArray([
         ...mcPicked,
         ...mcFallback,
-        ...fcPicked,
+        ...gcPicked,
         ...convPicked,
         ...matchPicked,
       ]).slice(0, QUIZ_LENGTH);
@@ -287,6 +290,8 @@ export function KuisPage() {
 
       if (q.type === 'multiple_choice') {
         isCorrect = userAnswer === q.correct_answer;
+      } else if (q.type === 'game_card') {
+        isCorrect = Boolean(userAnswer?.isCorrect);
       } else if (q.type === 'flashcard') {
         isCorrect = userAnswer === 'remembered';
       } else if (q.type === 'conversion') {
@@ -346,7 +351,7 @@ export function KuisPage() {
                 Kuis Aksara Jawa SINAWU
               </h1>
               <p className="text-sm sm:text-base text-[#674634]">
-                Uji kemampuanmu lewat 4 bentuk soal interaktif: Pilihan Ganda, Flashcard, Konversi
+                Uji kemampuanmu lewat 4 bentuk soal interaktif: Pilihan Ganda, Game Card, Konversi
                 Jawa → Latin, dan Menjodohkan Tarik Garis.
               </p>
             </div>
@@ -359,7 +364,7 @@ export function KuisPage() {
               </div>
               <div className="rounded-xl bg-[#F8F2E8] border border-[#DECBB0] p-3 text-center">
                 <Layers className="w-4 h-4 text-[#B18A58] mx-auto mb-1" />
-                <span className="text-xs font-semibold text-[#35251E] block">Flashcard</span>
+                <span className="text-xs font-semibold text-[#35251E] block">Game Card</span>
               </div>
               <div className="rounded-xl bg-[#F8F2E8] border border-[#DECBB0] p-3 text-center">
                 <Languages className="w-4 h-4 text-[#B18A58] mx-auto mb-1" />
@@ -484,70 +489,108 @@ export function KuisPage() {
                     {currentQ.question}
                   </p>
 
-                  <div className="inline-flex items-center justify-center rounded-2xl bg-[#F8F2E8] border border-[#DECBB0] px-10 py-5">
-                    <AksaraGlyph
-                      character={currentQ.character}
-                      slug={currentQ.slug || ''}
-                      categorySlug={currentQ.category_slug || ''}
-                      title={`Karakter soal ${currentIndex + 1}`}
-                      size="lg"
-                      className="text-[#35251E]"
-                    />
-                  </div>
+                  {currentQ.character && (
+                    <div className="inline-flex items-center justify-center rounded-2xl bg-[#F8F2E8] border border-[#DECBB0] px-10 py-5">
+                      <AksaraGlyph
+                        character={currentQ.character}
+                        slug={currentQ.slug || ''}
+                        categorySlug={currentQ.category_slug || ''}
+                        title={`Karakter soal ${currentIndex + 1}`}
+                        size="lg"
+                        className="text-[#35251E]"
+                      />
+                    </div>
+                  )}
                 </div>
 
-                <div className="space-y-3">
-                  {[
-                    { letter: 'A', text: currentQ.option_a },
-                    { letter: 'B', text: currentQ.option_b },
-                    { letter: 'C', text: currentQ.option_c },
-                    { letter: 'D', text: currentQ.option_d },
-                  ].map(({ letter, text }) => {
-                    const isChosen = lockedAnswer === letter;
-                    const isLocked = Boolean(lockedAnswer);
+                {(() => {
+                  const isAksaraOptions = [
+                    currentQ.option_a,
+                    currentQ.option_b,
+                    currentQ.option_c,
+                    currentQ.option_d,
+                  ].every((opt) => /[\uA980-\uA9DF]/.test(String(opt || '')));
 
-                    return (
-                      <button
-                        key={letter}
-                        type="button"
-                        disabled={isLocked}
-                        onClick={() => lockCurrentAnswer(letter)}
-                        className={`w-full text-left rounded-xl border px-4 py-3.5 flex items-center justify-between gap-3 transition-all ${
-                          isChosen
-                            ? 'bg-[#35251E] text-[#F8F2E8] border-[#35251E] shadow-sm'
-                            : isLocked
-                            ? 'bg-[#F8F2E8]/60 text-[#674634] border-[#DECBB0] opacity-70 cursor-not-allowed'
-                            : 'bg-[#FFFBF4] text-[#35251E] border-[#DECBB0] hover:border-[#B18A58] hover:bg-[#F8F2E8] cursor-pointer'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3.5">
-                          <span
-                            className={`w-8 h-8 rounded-lg flex items-center justify-center font-display font-bold text-sm shrink-0 ${
+                  return (
+                    <div
+                      className={
+                        isAksaraOptions ? 'grid grid-cols-2 gap-3' : 'space-y-3'
+                      }
+                    >
+                      {[
+                        { letter: 'A', text: currentQ.option_a },
+                        { letter: 'B', text: currentQ.option_b },
+                        { letter: 'C', text: currentQ.option_c },
+                        { letter: 'D', text: currentQ.option_d },
+                      ].map(({ letter, text }) => {
+                        const isChosen = lockedAnswer === letter;
+                        const isLocked = Boolean(lockedAnswer);
+                        const matMatch = isAksaraOptions
+                          ? materials.find(
+                              (m) =>
+                                m.character === text &&
+                                m.category_slug === 'nglegena'
+                            )
+                          : null;
+
+                        return (
+                          <button
+                            key={letter}
+                            type="button"
+                            disabled={isLocked}
+                            onClick={() => lockCurrentAnswer(letter)}
+                            className={`w-full text-left rounded-xl border px-4 py-3.5 flex items-center justify-between gap-3 transition-all ${
                               isChosen
-                                ? 'bg-[#B18A58] text-[#35251E]'
-                                : 'bg-[#E8D9BE]/80 text-[#35251E]'
+                                ? 'bg-[#35251E] text-[#F8F2E8] border-[#35251E] shadow-sm'
+                                : isLocked
+                                ? 'bg-[#F8F2E8]/60 text-[#674634] border-[#DECBB0] opacity-70 cursor-not-allowed'
+                                : 'bg-[#FFFBF4] text-[#35251E] border-[#DECBB0] hover:border-[#B18A58] hover:bg-[#F8F2E8] cursor-pointer'
                             }`}
                           >
-                            {letter}
-                          </span>
-                          <span className="text-sm sm:text-base font-medium">{text}</span>
-                        </div>
+                            <div className="flex items-center gap-3.5">
+                              <span
+                                className={`w-8 h-8 rounded-lg flex items-center justify-center font-display font-bold text-sm shrink-0 ${
+                                  isChosen
+                                    ? 'bg-[#B18A58] text-[#35251E]'
+                                    : 'bg-[#E8D9BE]/80 text-[#35251E]'
+                                }`}
+                              >
+                                {letter}
+                              </span>
+                              {isAksaraOptions ? (
+                                <div className="rounded-lg bg-[#F8F2E8] p-1 text-[#35251E]">
+                                  <AksaraGlyph
+                                    character={text}
+                                    slug={matMatch?.slug || ''}
+                                    categorySlug={matMatch ? 'nglegena' : ''}
+                                    title={`Pilihan ${letter}`}
+                                    size="sm"
+                                  />
+                                </div>
+                              ) : (
+                                <span className="text-sm sm:text-base font-medium">{text}</span>
+                              )}
+                            </div>
 
-                        {isChosen && (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#E8D9BE]">
-                            <Lock className="w-3.5 h-3.5" />
-                            Terkunci
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+                            {isChosen && (
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#E8D9BE]">
+                                <Lock className="w-3.5 h-3.5" />
+                                <span className={isAksaraOptions ? 'hidden sm:inline' : ''}>
+                                  Terkunci
+                                </span>
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
               </>
             )}
 
-            {currentQ.type === 'flashcard' && (
-              <FlashcardQuestion
+            {currentQ.type === 'game_card' && (
+              <GameCardQuestion
                 key={currentQ.id || currentIndex}
                 question={currentQ}
                 lockedAnswer={lockedAnswer}

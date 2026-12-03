@@ -9,63 +9,147 @@ import {
   Send,
   XCircle,
 } from 'lucide-react';
+import { isConversionAnswerCorrect } from '../data/conversionQuestions';
 import { AksaraGlyph } from './AksaraGlyph';
 
-// === 1. FLASHCARD QUESTION ===
-export function FlashcardQuestion({ question, lockedAnswer, onLockAnswer }) {
-  const [flipped, setFlipped] = useState(Boolean(lockedAnswer));
-  const isFlipped = flipped || Boolean(lockedAnswer);
+// === 1. GAME CARD QUESTION (Identifikasi & Analisis Terverifikasi) ===
+export function GameCardQuestion({ question, lockedAnswer, onLockAnswer }) {
+  const [analysisChoice, setAnalysisChoice] = useState(lockedAnswer?.analysisChoice || '');
+  const [readingInput, setReadingInput] = useState(lockedAnswer?.readingInput || '');
+  const isFlipped = Boolean(lockedAnswer);
+
+  const canSubmit = Boolean(analysisChoice) && Boolean(readingInput.trim());
+
+  const handleCheckAndFlip = (e) => {
+    e.preventDefault();
+    if (isFlipped || !canSubmit) return;
+    const analysisOk = analysisChoice === question.correctAnalysis;
+    const readingOk = isConversionAnswerCorrect(readingInput, question.acceptedReadings);
+    onLockAnswer({
+      analysisChoice,
+      readingInput: readingInput.trim(),
+      analysisOk,
+      readingOk,
+      isCorrect: analysisOk && readingOk,
+    });
+  };
 
   return (
     <div className="space-y-5">
       <div className="text-center space-y-1">
         <span className="inline-block px-3 py-1 rounded-full bg-[#E8D9BE]/80 text-[#674634] text-xs font-semibold">
-          Flashcard · Kartu Ingatan
+          Game Card · Identifikasi & Analisis
         </span>
         <p className="font-display font-semibold text-base sm:text-lg text-[#35251E] pt-1">
           {question.question}
         </p>
       </div>
 
-      {/* Kartu 2 Sisi */}
       <div
-        className={`rounded-2xl border-2 transition-all p-5 sm:p-8 text-center ${
+        className={`rounded-2xl border-2 transition-all p-5 sm:p-8 ${
           isFlipped
             ? 'bg-[#35251E] text-[#F8F2E8] border-[#B18A58]'
             : 'bg-[#F8F2E8] text-[#35251E] border-[#DECBB0]'
         }`}
       >
         {!isFlipped ? (
-          <div className="space-y-5">
-            <p className="text-xs uppercase tracking-widest text-[#674634] font-semibold">
-              Sisi Depan — Uji Ingatanmu
-            </p>
-            <div className="inline-flex items-center justify-center rounded-2xl bg-[#FFFBF4] border border-[#DECBB0] px-8 sm:px-10 py-5">
-              <AksaraGlyph
-                character={question.character}
-                slug={question.slug || ''}
-                categorySlug={question.category_slug || ''}
-                title="Karakter Flashcard"
-                size="lg"
-                className="text-[#35251E]"
+          <form onSubmit={handleCheckAndFlip} className="space-y-5">
+            <div className="text-center space-y-3">
+              <p className="text-xs uppercase tracking-widest text-[#674634] font-semibold">
+                Sisi Depan — Analisis Karakter
+              </p>
+              <div className="inline-flex items-center justify-center rounded-2xl bg-[#FFFBF4] border border-[#DECBB0] px-8 sm:px-10 py-4">
+                <AksaraGlyph
+                  character={question.character}
+                  slug={question.slug || ''}
+                  categorySlug={question.category_slug || ''}
+                  title="Karakter Game Card"
+                  size="lg"
+                  className="text-[#35251E]"
+                />
+              </div>
+            </div>
+
+            {/* Bagian 1: Analisis Sifat / Posisi / Fungsi */}
+            <div className="space-y-2 text-left">
+              <p className="text-xs sm:text-sm font-semibold text-[#35251E]">
+                1. {question.analysisPrompt}
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {question.analysisOptions.map((opt) => {
+                  const selected = analysisChoice === opt;
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => setAnalysisChoice(opt)}
+                      className={`text-left rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm font-medium transition-all cursor-pointer ${
+                        selected
+                          ? 'bg-[#35251E] text-[#F8F2E8] border-[#35251E] ring-2 ring-[#B18A58]'
+                          : 'bg-[#FFFBF4] text-[#35251E] border-[#DECBB0] hover:border-[#B18A58]'
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Bagian 2: Identifikasi Bacaan / Nama */}
+            <div className="space-y-1.5 text-left">
+              <label
+                htmlFor={`gc-reading-${question.id}`}
+                className="block text-xs sm:text-sm font-semibold text-[#35251E]"
+              >
+                2. Identifikasi nama atau bunyi bacaannya:
+              </label>
+              <input
+                id={`gc-reading-${question.id}`}
+                type="text"
+                value={readingInput}
+                onChange={(e) => setReadingInput(e.target.value)}
+                placeholder="Ketik jawaban singkat (contoh: ha, ki, wulu, k-ha, 4)..."
+                className="w-full px-4 py-3 rounded-xl bg-[#FFFBF4] border border-[#B18A58]/60 text-sm font-semibold text-[#35251E] placeholder:text-[#674634]/55 focus:outline-none focus:ring-2 focus:ring-[#B18A58]"
               />
             </div>
-            <div>
+
+            <div className="pt-1 text-center">
               <button
-                type="button"
-                onClick={() => setFlipped(true)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#35251E] text-[#F8F2E8] text-sm font-semibold hover:bg-[#674634] transition-colors cursor-pointer"
+                type="submit"
+                disabled={!canSubmit}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#35251E] text-[#F8F2E8] text-sm font-semibold hover:bg-[#674634] transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <RotateCw className="w-4 h-4 text-[#B18A58]" />
-                <span>Balik Kartu untuk Cek Jawaban</span>
+                <span>Balik Kartu & Cek Analisis</span>
               </button>
             </div>
-          </div>
+          </form>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-4 text-center">
             <div className="flex items-center justify-center gap-2 text-xs uppercase tracking-widest text-[#B18A58] font-semibold">
               <Eye className="w-4 h-4" />
-              <span>Sisi Belakang — Kunci Kartu</span>
+              <span>Sisi Belakang — Hasil Analisis Kartu</span>
+            </div>
+
+            <div
+              className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold ${
+                lockedAnswer.isCorrect
+                  ? 'bg-emerald-500/20 border border-emerald-400 text-emerald-200'
+                  : 'bg-rose-500/20 border border-rose-400 text-rose-200'
+              }`}
+            >
+              {lockedAnswer.isCorrect ? (
+                <>
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Identifikasi & Analisis Tepat!</span>
+                </>
+              ) : (
+                <>
+                  <XCircle className="w-4 h-4" />
+                  <span>Masih Ada Analisis yang Kurang Tepat</span>
+                </>
+              )}
             </div>
 
             <div className="rounded-xl bg-[#674634]/45 border border-[#B18A58]/40 px-4 py-4 max-w-md mx-auto space-y-1">
@@ -80,44 +164,49 @@ export function FlashcardQuestion({ question, lockedAnswer, onLockAnswer }) {
               )}
             </div>
 
+            {/* Rincian Evaluasi Otomatis */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left max-w-xl mx-auto text-xs">
+              <div
+                className={`rounded-xl p-3 border ${
+                  lockedAnswer.analysisOk
+                    ? 'bg-emerald-950/50 border-emerald-500/50 text-emerald-100'
+                    : 'bg-rose-950/50 border-rose-500/50 text-rose-100'
+                }`}
+              >
+                <span className="block opacity-80 mb-0.5">1. Analisis Kartu:</span>
+                <strong className="block">{lockedAnswer.analysisChoice}</strong>
+                {!lockedAnswer.analysisOk && (
+                  <span className="block mt-1 text-[#E8D9BE]">
+                    Seharusnya: {question.correctAnalysis}
+                  </span>
+                )}
+              </div>
+
+              <div
+                className={`rounded-xl p-3 border ${
+                  lockedAnswer.readingOk
+                    ? 'bg-emerald-950/50 border-emerald-500/50 text-emerald-100'
+                    : 'bg-rose-950/50 border-rose-500/50 text-rose-100'
+                }`}
+              >
+                <span className="block opacity-80 mb-0.5">2. Identifikasi Bacaan:</span>
+                <strong className="block">“{lockedAnswer.readingInput}”</strong>
+                {!lockedAnswer.readingOk && (
+                  <span className="block mt-1 text-[#E8D9BE]">
+                    Kunci: {question.latin_reading}
+                  </span>
+                )}
+              </div>
+            </div>
+
             <p className="text-xs sm:text-sm text-[#E8D9BE]/90 max-w-lg mx-auto leading-relaxed">
               {question.explanation}
             </p>
 
-            {/* Pilih penilaian diri (dikunci 1x) */}
-            {!lockedAnswer ? (
-              <div className="pt-2 space-y-2">
-                <p className="text-xs font-semibold text-[#E8D9BE]">
-                  Apakah tebakanmu tadi sesuai dengan kartu?
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md mx-auto">
-                  <button
-                    type="button"
-                    onClick={() => onLockAnswer('remembered')}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition-colors cursor-pointer"
-                  >
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Benar, Saya Ingat</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onLockAnswer('forgot')}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition-colors cursor-pointer"
-                  >
-                    <XCircle className="w-4 h-4" />
-                    <span>Belum Ingat</span>
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="pt-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#B18A58]/25 border border-[#B18A58] text-xs font-semibold text-[#F8F2E8]">
-                <Lock className="w-3.5 h-3.5 text-[#B18A58]" />
-                <span>
-                  Terkunci:{' '}
-                  {lockedAnswer === 'remembered' ? 'Benar, Saya Ingat' : 'Belum Ingat'}
-                </span>
-              </div>
-            )}
+            <div className="pt-1 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#B18A58]/25 border border-[#B18A58] text-xs font-semibold text-[#F8F2E8]">
+              <Lock className="w-3.5 h-3.5 text-[#B18A58]" />
+              <span>Jawaban Game Card terkunci otomatis</span>
+            </div>
           </div>
         )}
       </div>
@@ -498,9 +587,6 @@ export function LineMatchingQuestion({ question, lockedAnswer, onLockAnswer }) {
                   <div className="min-w-0 flex-1 text-left">
                     <span className="font-display font-bold text-xs sm:text-base leading-snug text-[#35251E] block break-words">
                       {item.latin_reading}
-                    </span>
-                    <span className="text-[11px] sm:text-xs text-[#674634] block leading-tight mt-0.5 break-words">
-                      {item.title}
                     </span>
                   </div>
                 </div>
