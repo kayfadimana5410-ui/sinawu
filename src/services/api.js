@@ -1,8 +1,11 @@
 import { CATEGORIES, MATERIALS } from '../data/aksaraCatalog';
 import { QUIZ_QUESTIONS } from '../data/quizQuestions';
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, '') || '';
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const RAW_URL = (import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/^["']|["']$/g, '');
+const SUPABASE_URL = RAW_URL.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || '')
+  .trim()
+  .replace(/^["']|["']$/g, '');
 
 export const isSupabaseConfigured = () =>
   Boolean(
@@ -13,12 +16,16 @@ export const isSupabaseConfigured = () =>
   );
 
 function getHeaders(extra = {}) {
-  return {
+  const headers = {
     apikey: SUPABASE_ANON_KEY,
-    Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
     'Content-Type': 'application/json',
     ...extra,
   };
+  // Legacy anon key berbentuk JWT (eyJ...) memerlukan header Authorization Bearer
+  if (SUPABASE_ANON_KEY.startsWith('eyJ')) {
+    headers.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
+  }
+  return headers;
 }
 
 // LocalStorage keys for MVP progress & fallback persistence
