@@ -391,7 +391,7 @@ export function LineMatchingQuestion({ question, lockedAnswer, onLockAnswer }) {
           )}
         </svg>
 
-        <div className="grid grid-cols-[76px_minmax(0,1fr)] sm:grid-cols-[140px_minmax(0,1fr)] gap-16 sm:gap-24 items-stretch relative z-20">
+        <div className="grid grid-cols-[88px_minmax(0,156px)] sm:grid-cols-[160px_190px] justify-center gap-14 sm:gap-24 items-stretch relative z-20">
           {/* Kolom Kiri: Aksara */}
           <div className="flex flex-col justify-between gap-3">
             {question.leftItems.map((item) => {
