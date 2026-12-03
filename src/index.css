@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@theme {
+  --color-heritage-dark: #35251E;
+  --color-heritage-brown: #674634;
+  --color-heritage-gold: #B18A58;
+  --color-heritage-beige: #E8D9BE;
+  --color-heritage-cream: #F8F2E8;
+  --color-heritage-paper: #FFFBF4;
+
+  --font-sans: 'Inter', 'Poppins', system-ui, -apple-system, sans-serif;
+  --font-display: 'Poppins', 'Inter', system-ui, sans-serif;
+  --font-aksara: 'Noto Sans Javanese', serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #F8F2E8;
+    color: #35251E;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  }
+}
+
+.aksara-jawa {
+  font-family: 'Noto Sans Javanese', serif;
+  font-weight: 400;
+  line-height: 1.95;
+  font-feature-settings: normal;
+}
+
+/* Ancient Manuscript Lontar/Paper Surface */
+.manuscript-bg {
+  background-color: #F8F2E8;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(177, 138, 88, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 88% 82%, rgba(103, 70, 52, 0.07) 0%, transparent 48%),
+    linear-gradient(180deg, rgba(255, 251, 244, 0.65) 0%, rgba(232, 217, 190, 0.25) 100%);
+}
+
+/* Subtle Javanese Kawung Batik Overlay */
+.batik-kawung-bg {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23B18A58' stroke-opacity='0.14' stroke-width='1'%3E%3Cellipse cx='32' cy='16' rx='7' ry='12'/%3E%3Cellipse cx='32' cy='48' rx='7' ry='12'/%3E%3Cellipse cx='16' cy='32' rx='12' ry='7'/%3E%3Cellipse cx='48' cy='32' rx='12' ry='7'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23B18A58' fill-opacity='0.12'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Manuscript Card Frame */
+.manuscript-card {
+  background: linear-gradient(180deg, #FFFBF4 0%, #FAF3E6 100%);
+  border: 1px solid #DECBB0;
+  box-shadow:
+    0 6px 22px -10px rgba(53, 37, 30, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+
+.manuscript-card-gold {
+  background: linear-gradient(180deg, #FFFDF8 0%, #F7EEE0 100%);
+  border: 1.5px solid #B18A58;
+  box-shadow:
+    0 12px 30px -12px rgba(53, 37, 30, 0.2),
+    inset 0 0 0 4px #FFFBF4,
+    inset 0 0 0 5px rgba(177, 138, 88, 0.3);
+}

@@ -1,0 +1,14 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Jangan rewrite file index.html itu sendiri
+  RewriteRule ^index\.html$ - [L]
+
+  # Jika request mengarah ke file atau folder nyata (aset, gambar, JS, CSS), layani langsung
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+
+  # Arahkan semua rute React Router (misal /pustaka, /materi/1, /login, /daftar) ke index.html
+  RewriteRule . /index.html [L]
+</IfModule>
