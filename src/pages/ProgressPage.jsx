@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Award,
@@ -29,11 +29,17 @@ export function ProgressPage() {
   const {
     categories,
     materials,
+    user,
     learnedIds,
     quizHistory,
     toggleLearned,
     refreshQuizHistory,
+    refreshProgress,
   } = useLearning();
+
+  useEffect(() => {
+    refreshProgress();
+  }, [refreshProgress]);
 
   const totalMaterials = materials.length;
   const completedCount = learnedIds.length;
@@ -52,7 +58,7 @@ export function ProgressPage() {
   }, [quizHistory]);
 
   const handleClearHistory = async () => {
-    clearLocalQuizHistory();
+    clearLocalQuizHistory(user?.id || null);
     await refreshQuizHistory();
   };
 

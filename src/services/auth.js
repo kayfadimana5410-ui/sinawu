@@ -1,24 +1,7 @@
-import { createClient } from '@supabase/supabase-js';
-import { isSupabaseConfigured } from './api';
-
-const RAW_URL = (import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/^["']|["']$/g, '');
-const SUPABASE_URL = RAW_URL.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
-const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || '')
-  .trim()
-  .replace(/^["']|["']$/g, '');
-
-let supabaseClient = null;
-
-export function getSupabaseClient() {
-  if (!isSupabaseConfigured()) return null;
-  if (!supabaseClient) {
-    supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  }
-  return supabaseClient;
-}
+import { getSupabaseClient } from './supabaseClient';
 
 const LOCAL_USERS_KEY = 'sinawu_local_users_v1';
-const LOCAL_SESSION_KEY = 'sinawu_active_session_v1';
+export const LOCAL_SESSION_KEY = 'sinawu_active_session_v1';
 
 async function hashPassword(password, salt) {
   const input = `${salt}:${password}`;
@@ -46,7 +29,7 @@ function saveLocalUsers(users) {
   localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
 }
 
-function normalizeUser(raw) {
+export function normalizeAuthUser(raw) {
   if (!raw) return null;
   return {
     id: raw.id,
@@ -55,6 +38,14 @@ function normalizeUser(raw) {
     avatarUrl: raw.user_metadata?.avatar_url || raw.avatarUrl || '',
     provider: raw.provider || 'supabase',
   };
+}
+
+export function persistActiveSessionUser(user) {
+  if (user) {
+    localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(user));
+  } else {
+    localStorage.removeItem(LOCAL_SESSION_KEY);
+  }
 }
 
 export function getActiveSessionUserSync() {
@@ -72,10 +63,13 @@ export async function getCurrentUser() {
     try {
       const { data } = await client.auth.getSession();
       if (data?.session?.user) {
-        const user = normalizeUser({ ...data.session.user, provider: 'supabase' });
-        localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(user));
+        const user = normalizeAuthUser({ ...data.session.user, provider: 'supabase' });
+        persistActiveSessionUser(user);
         return user;
       }
+      // Jika mode Supabase aktif dan belum ada sesi, pastikan tidak memakai sesi lama
+      persistActiveSessionUser(null);
+      return null;
     } catch {
       // Fallback below
     }
@@ -102,18 +96,18 @@ export async function registerAccount({ fullName, email, password }) {
 
     const needsConfirmation = Boolean(data.user && !data.session);
     const user = data.session?.user
-      ? normalizeUser({ ...data.session.user, provider: 'supabase' })
+      ? normalizeAuthUser({ ...data.session.user, provider: 'supabase' })
       : null;
 
     if (user) {
-      localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(user));
+      persistActiveSessionUser(user);
       window.dispatchEvent(new CustomEvent('sinawu:auth-changed', { detail: user }));
     }
 
     return { user, needsConfirmation, mode: 'supabase' };
   }
 
-  // Local browser account fallback (ketika belum terhubung Supabase)
+  // Local browser account fallback
   const users = getLocalUsers();
   if (users.some((u) => u.email === cleanEmail)) {
     throw new Error('Email ini sudah terdaftar. Silakan masuk menggunakan akunmu.');
@@ -136,13 +130,13 @@ export async function registerAccount({ fullName, email, password }) {
 
   saveLocalUsers([...users, newUser]);
 
-  const sessionUser = normalizeUser({
+  const sessionUser = normalizeAuthUser({
     id: newUser.id,
     email: newUser.email,
     name: newUser.name,
     provider: 'local',
   });
-  localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(sessionUser));
+  persistActiveSessionUser(sessionUser);
   window.dispatchEvent(new CustomEvent('sinawu:auth-changed', { detail: sessionUser }));
 
   return { user: sessionUser, needsConfirmation: false, mode: 'local' };
@@ -160,8 +154,8 @@ export async function loginAccount({ email, password }) {
     if (error) {
       throw new Error(translateAuthError(error.message));
     }
-    const user = normalizeUser({ ...data.user, provider: 'supabase' });
-    localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(user));
+    const user = normalizeAuthUser({ ...data.user, provider: 'supabase' });
+    persistActiveSessionUser(user);
     window.dispatchEvent(new CustomEvent('sinawu:auth-changed', { detail: user }));
     return { user, mode: 'supabase' };
   }
@@ -177,14 +171,14 @@ export async function loginAccount({ email, password }) {
     throw new Error('Kata sandi yang kamu masukkan salah.');
   }
 
-  const sessionUser = normalizeUser({
+  const sessionUser = normalizeAuthUser({
     id: found.id,
     email: found.email,
     name: found.name,
     avatarUrl: found.avatarUrl || '',
     provider: 'local',
   });
-  localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(sessionUser));
+  persistActiveSessionUser(sessionUser);
   window.dispatchEvent(new CustomEvent('sinawu:auth-changed', { detail: sessionUser }));
 
   return { user: sessionUser, mode: 'local' };
@@ -207,8 +201,8 @@ export async function updateUserProfile({ fullName, avatarUrl }) {
     if (error) {
       throw new Error(translateAuthError(error.message));
     }
-    const updated = normalizeUser({ ...data.user, provider: 'supabase' });
-    localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(updated));
+    const updated = normalizeAuthUser({ ...data.user, provider: 'supabase' });
+    persistActiveSessionUser(updated);
     window.dispatchEvent(new CustomEvent('sinawu:auth-changed', { detail: updated }));
     return updated;
   }
@@ -231,13 +225,13 @@ export async function updateUserProfile({ fullName, avatarUrl }) {
   );
   saveLocalUsers(updatedUsers);
 
-  const updatedSession = normalizeUser({
+  const updatedSession = normalizeAuthUser({
     ...current,
     name: cleanName,
     avatarUrl: avatarUrl !== undefined ? avatarUrl : current.avatarUrl || '',
     provider: 'local',
   });
-  localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(updatedSession));
+  persistActiveSessionUser(updatedSession);
   window.dispatchEvent(new CustomEvent('sinawu:auth-changed', { detail: updatedSession }));
   return updatedSession;
 }
@@ -251,7 +245,7 @@ export async function logoutAccount() {
       // Ignore signOut network errors
     }
   }
-  localStorage.removeItem(LOCAL_SESSION_KEY);
+  persistActiveSessionUser(null);
   window.dispatchEvent(new CustomEvent('sinawu:auth-changed', { detail: null }));
 }
 

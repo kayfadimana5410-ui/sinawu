@@ -11,12 +11,14 @@ import {
 import {
   getActiveSessionUserSync,
   getCurrentUser,
-  getSupabaseClient,
   loginAccount,
   logoutAccount,
+  normalizeAuthUser,
+  persistActiveSessionUser,
   registerAccount,
   updateUserProfile,
 } from '../services/auth';
+import { getSupabaseClient } from '../services/supabaseClient';
 import { LearningContext } from './useLearning';
 
 export function LearningProvider({ children }) {
@@ -27,20 +29,24 @@ export function LearningProvider({ children }) {
   const [quizHistory, setQuizHistory] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const refreshQuizHistory = useCallback(async () => {
-    const results = await fetchQuizResults();
-    setQuizHistory(results);
-    return results;
-  }, []);
-
-  const syncUserScopedData = useCallback(async () => {
+  const syncUserScopedData = useCallback(async (userId = null) => {
     const [learned, results] = await Promise.all([
-      fetchLearnedMaterialIds(),
-      fetchQuizResults(),
+      fetchLearnedMaterialIds(userId),
+      fetchQuizResults(userId),
     ]);
     setLearnedIds(learned);
     setQuizHistory(results);
   }, []);
+
+  const refreshQuizHistory = useCallback(async () => {
+    const results = await fetchQuizResults(user?.id || null);
+    setQuizHistory(results);
+    return results;
+  }, [user?.id]);
+
+  const refreshProgress = useCallback(async () => {
+    await syncUserScopedData(user?.id || null);
+  }, [syncUserScopedData, user?.id]);
 
   useEffect(() => {
     let active = true;
@@ -55,9 +61,10 @@ export function LearningProvider({ children }) {
       setUser(sessionUser);
       setCategories(cats);
       setMaterials(mats);
+      const uid = sessionUser?.id || null;
       const [learned, results] = await Promise.all([
-        fetchLearnedMaterialIds(),
-        fetchQuizResults(),
+        fetchLearnedMaterialIds(uid),
+        fetchQuizResults(uid),
       ]);
       if (!active) return;
       setLearnedIds(learned);
@@ -72,19 +79,11 @@ export function LearningProvider({ children }) {
       const { data } = client.auth.onAuthStateChange((_event, session) => {
         if (!active) return;
         const nextUser = session?.user
-          ? {
-              id: session.user.id,
-              email: session.user.email,
-              name:
-                session.user.user_metadata?.full_name ||
-                session.user.email?.split('@')[0] ||
-                'Pelajar',
-              avatarUrl: session.user.user_metadata?.avatar_url || '',
-              provider: 'supabase',
-            }
+          ? normalizeAuthUser({ ...session.user, provider: 'supabase' })
           : null;
+        persistActiveSessionUser(nextUser);
         setUser(nextUser);
-        syncUserScopedData();
+        void syncUserScopedData(nextUser?.id || null);
       });
       subscription = data?.subscription || null;
     }
@@ -100,12 +99,13 @@ export function LearningProvider({ children }) {
       if (Array.isArray(e.detail)) {
         setLearnedIds(e.detail);
       } else {
-        setLearnedIds(getLearnedMaterialIds());
+        setLearnedIds(getLearnedMaterialIds(user?.id || null));
       }
     };
     const onAuthChanged = (e) => {
-      setUser(e.detail || null);
-      syncUserScopedData();
+      const nextUser = e.detail || null;
+      setUser(nextUser);
+      void syncUserScopedData(nextUser?.id || null);
     };
     window.addEventListener('sinawu:progress-updated', onProgressUpdate);
     window.addEventListener('sinawu:auth-changed', onAuthChanged);
@@ -113,13 +113,13 @@ export function LearningProvider({ children }) {
       window.removeEventListener('sinawu:progress-updated', onProgressUpdate);
       window.removeEventListener('sinawu:auth-changed', onAuthChanged);
     };
-  }, [syncUserScopedData]);
+  }, [syncUserScopedData, user?.id]);
 
   const login = useCallback(
     async (credentials) => {
       const res = await loginAccount(credentials);
       setUser(res.user);
-      await syncUserScopedData();
+      await syncUserScopedData(res.user?.id || null);
       return res;
     },
     [syncUserScopedData]
@@ -130,7 +130,7 @@ export function LearningProvider({ children }) {
       const res = await registerAccount(payload);
       if (res.user) {
         setUser(res.user);
-        await syncUserScopedData();
+        await syncUserScopedData(res.user.id);
       }
       return res;
     },
@@ -140,7 +140,7 @@ export function LearningProvider({ children }) {
   const logout = useCallback(async () => {
     await logoutAccount();
     setUser(null);
-    await syncUserScopedData();
+    await syncUserScopedData(null);
   }, [syncUserScopedData]);
 
   const updateProfile = useCallback(async (profilePayload) => {
@@ -149,15 +149,21 @@ export function LearningProvider({ children }) {
     return updated;
   }, []);
 
-  const toggleLearned = useCallback((materialId) => {
-    const next = toggleMaterialLearned(materialId);
-    setLearnedIds(next);
-  }, []);
+  const toggleLearned = useCallback(
+    (materialId) => {
+      const next = toggleMaterialLearned(materialId, user?.id || null);
+      setLearnedIds(next);
+    },
+    [user?.id]
+  );
 
-  const setLearned = useCallback((materialId, value = true) => {
-    const next = markMaterialLearned(materialId, value);
-    setLearnedIds(next);
-  }, []);
+  const setLearned = useCallback(
+    (materialId, value = true) => {
+      const next = markMaterialLearned(materialId, value, user?.id || null);
+      setLearnedIds(next);
+    },
+    [user?.id]
+  );
 
   const isLearned = useCallback(
     (materialId) => learnedIds.includes(Number(materialId)),
@@ -181,6 +187,7 @@ export function LearningProvider({ children }) {
         setLearned,
         isLearned,
         refreshQuizHistory,
+        refreshProgress,
       }}
     >
       {children}
