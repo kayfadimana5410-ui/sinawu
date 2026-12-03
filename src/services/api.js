@@ -240,18 +240,51 @@ export async function saveQuizResult(payload, explicitUserId = null) {
 /**
  * GET /quiz_results — mengambil riwayat hasil kuis
  */
+// Status diagnostik sinkronisasi terakhir untuk ditampilkan di UI jika ada error
+let lastSyncDiagnostics = {
+  mode: isSupabaseConfigured() ? 'supabase' : 'local',
+  userId: '',
+  progressError: '',
+  quizError: '',
+  lastSyncedAt: '',
+};
+
+export function getSyncDiagnostics() {
+  return { ...lastSyncDiagnostics };
+}
+
 export async function fetchQuizResults(explicitUserId = null) {
   const userId = await resolveActiveUserId(explicitUserId);
   const localHistory = getLocalQuizHistory(userId);
   const client = getSupabaseClient();
   if (client) {
+    lastSyncDiagnostics.mode = 'supabase';
+    lastSyncDiagnostics.userId = String(userId);
     try {
+      // Jika ada riwayat kuis lokal yang belum tersinkron, dorong ke Supabase dulu
+      const unsyncedLocal = localHistory.filter((item) => item && item.synced === false);
+      if (unsyncedLocal.length > 0) {
+        const { error: pushErr } = await client.from('quiz_results').insert(
+          unsyncedLocal.map((item) => ({
+            user_id: String(userId),
+            score: Number(item.score) || 0,
+            correct_answers: Number(item.correct_answers) || 0,
+            wrong_answers: Number(item.wrong_answers) || 0,
+          }))
+        );
+        if (pushErr) {
+          lastSyncDiagnostics.quizError = `Gagal kirim quiz lokal: ${pushErr.message}`;
+        }
+      }
+
       const { data, error } = await client
         .from('quiz_results')
         .select('*')
         .eq('user_id', String(userId))
         .order('created_at', { ascending: false });
       if (!error && Array.isArray(data)) {
+        lastSyncDiagnostics.quizError = '';
+        lastSyncDiagnostics.lastSyncedAt = new Date().toISOString();
         const byId = new Map(localHistory.map((item) => [String(item.id), item]));
         const mergedRemote = data.map((row) => ({
           ...(byId.get(String(row.id)) || {}),
@@ -265,10 +298,11 @@ export async function fetchQuizResults(explicitUserId = null) {
         return mergedRemote;
       }
       if (error) {
+        lastSyncDiagnostics.quizError = error.message;
         console.warn('Gagal mengambil quiz_results dari Supabase:', error.message);
       }
-    } catch {
-      // Fallback to local history
+    } catch (err) {
+      lastSyncDiagnostics.quizError = err?.message || 'Gagal koneksi ke quiz_results';
     }
   }
   return localHistory;
@@ -305,6 +339,8 @@ export async function fetchLearnedMaterialIds(explicitUserId = null) {
   const localIds = getLearnedMaterialIds(userId);
   const client = getSupabaseClient();
   if (client) {
+    lastSyncDiagnostics.mode = 'supabase';
+    lastSyncDiagnostics.userId = String(userId);
     try {
       const { data, error } = await client
         .from('user_progress')
@@ -312,18 +348,25 @@ export async function fetchLearnedMaterialIds(explicitUserId = null) {
         .eq('user_id', String(userId));
       if (!error && Array.isArray(data)) {
         const remoteIds = data.map((r) => Number(r.material_id));
-        // Jika ada item lokal yang belum ada di Supabase, dorong ke Supabase juga
         const remoteSet = new Set(remoteIds);
         const missingRemote = localIds.filter((id) => !remoteSet.has(id));
         if (missingRemote.length > 0) {
-          void client.from('user_progress').upsert(
+          const { error: upsertErr } = await client.from('user_progress').upsert(
             missingRemote.map((mid) => ({
               user_id: String(userId),
               material_id: mid,
             })),
             { onConflict: 'user_id,material_id', ignoreDuplicates: true }
           );
+          if (upsertErr) {
+            lastSyncDiagnostics.progressError = `Gagal simpan ke user_progress: ${upsertErr.message}`;
+          } else {
+            lastSyncDiagnostics.progressError = '';
+          }
+        } else {
+          lastSyncDiagnostics.progressError = '';
         }
+        lastSyncDiagnostics.lastSyncedAt = new Date().toISOString();
         const merged = Array.from(new Set([...localIds, ...remoteIds]));
         localStorage.setItem(
           getUserScopedKey(PROGRESS_STORAGE_KEY, userId),
@@ -332,10 +375,11 @@ export async function fetchLearnedMaterialIds(explicitUserId = null) {
         return merged;
       }
       if (error) {
+        lastSyncDiagnostics.progressError = error.message;
         console.warn('Gagal sinkronisasi user_progress dari Supabase:', error.message);
       }
-    } catch {
-      // Fallback to local
+    } catch (err) {
+      lastSyncDiagnostics.progressError = err?.message || 'Gagal koneksi ke user_progress';
     }
   }
   return localIds;

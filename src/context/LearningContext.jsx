@@ -5,6 +5,7 @@ import {
   fetchMaterials,
   fetchQuizResults,
   getLearnedMaterialIds,
+  getSyncDiagnostics,
   markMaterialLearned,
   toggleMaterialLearned,
 } from '../services/api';
@@ -27,6 +28,7 @@ export function LearningProvider({ children }) {
   const [user, setUser] = useState(() => getActiveSessionUserSync());
   const [learnedIds, setLearnedIds] = useState(() => getLearnedMaterialIds());
   const [quizHistory, setQuizHistory] = useState([]);
+  const [syncInfo, setSyncInfo] = useState(() => getSyncDiagnostics());
   const [loading, setLoading] = useState(true);
 
   const syncUserScopedData = useCallback(async (userId = null) => {
@@ -36,6 +38,7 @@ export function LearningProvider({ children }) {
     ]);
     setLearnedIds(learned);
     setQuizHistory(results);
+    setSyncInfo(getSyncDiagnostics());
   }, []);
 
   const refreshQuizHistory = useCallback(async () => {
@@ -69,6 +72,7 @@ export function LearningProvider({ children }) {
       if (!active) return;
       setLearnedIds(learned);
       setQuizHistory(results);
+      setSyncInfo(getSyncDiagnostics());
       setLoading(false);
     }
     init();
@@ -188,6 +192,7 @@ export function LearningProvider({ children }) {
         isLearned,
         refreshQuizHistory,
         refreshProgress,
+        syncInfo,
       }}
     >
       {children}

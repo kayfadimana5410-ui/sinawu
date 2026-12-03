@@ -1,12 +1,15 @@
 import React, { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlertCircle,
   Award,
   BookOpen,
   CheckCircle2,
   Clock,
+  Cloud,
   FileCheck2,
   LineChart,
+  RefreshCw,
   Trash2,
 } from 'lucide-react';
 import { AksaraGlyph } from '../components/AksaraGlyph';
@@ -32,6 +35,7 @@ export function ProgressPage() {
     user,
     learnedIds,
     quizHistory,
+    syncInfo,
     toggleLearned,
     refreshQuizHistory,
     refreshProgress,
@@ -94,6 +98,39 @@ export function ProgressPage() {
                   style={{ width: `${overallPct}%` }}
                 />
               </div>
+            </div>
+
+            {/* Status Sinkronisasi Akun & Database */}
+            <div className="pt-1 flex flex-wrap items-center gap-2 text-xs">
+              {syncInfo?.progressError || syncInfo?.quizError ? (
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900">
+                  <AlertCircle className="w-3.5 h-3.5 text-rose-700 shrink-0" />
+                  <span>
+                    Kendala Sinkronisasi:{' '}
+                    {syncInfo.progressError || syncInfo.quizError}
+                  </span>
+                </div>
+              ) : (
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F8F2E8] border border-[#DECBB0] text-[#674634]">
+                  <Cloud className="w-3.5 h-3.5 text-[#B18A58] shrink-0" />
+                  <span>
+                    {syncInfo?.mode === 'supabase'
+                      ? `Tersinkron Supabase (${user?.email || 'Akun'} · ID ${String(
+                          user?.id || ''
+                        ).slice(0, 8)})`
+                      : 'Penyimpanan Lokal Browser'}
+                  </span>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => refreshProgress()}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#E8D9BE]/70 hover:bg-[#E8D9BE] text-[#35251E] font-semibold cursor-pointer"
+              >
+                <RefreshCw className="w-3 h-3" />
+                <span>Sinkronkan</span>
+              </button>
             </div>
           </div>
 
