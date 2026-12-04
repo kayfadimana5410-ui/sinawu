@@ -93,11 +93,24 @@ CREATE POLICY "Read quiz results"
   ON public.quiz_results FOR SELECT USING (true);
 
 -- User progress: sinkronisasi daftar materi selesai per akun
+DROP POLICY IF EXISTS "Read user progress" ON public.user_progress;
 CREATE POLICY "Read user progress"
   ON public.user_progress FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "Insert user progress" ON public.user_progress;
 CREATE POLICY "Insert user progress"
   ON public.user_progress FOR INSERT WITH CHECK (true);
 
+DROP POLICY IF EXISTS "Update user progress" ON public.user_progress;
+CREATE POLICY "Update user progress"
+  ON public.user_progress FOR UPDATE USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Delete user progress" ON public.user_progress;
 CREATE POLICY "Delete user progress"
   ON public.user_progress FOR DELETE USING (true);
+
+-- Izin akses schema, tabel, dan sequence untuk role anon & authenticated (wajib untuk Supabase REST API)
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT ON public.categories, public.materials, public.questions TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.quiz_results, public.user_progress TO anon, authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;

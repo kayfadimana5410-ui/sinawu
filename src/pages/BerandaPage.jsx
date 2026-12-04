@@ -153,11 +153,15 @@ export function BerandaPage() {
             <div className="lg:col-span-5">
               <ManuscriptFrame className="p-6 sm:p-8">
                 <div className="text-center space-y-5">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8D9BE]/70 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#674634]">
-                    Naskah Pengenalan · Carakan
+                  <div className="flex flex-col items-center">
+                    <img
+                      src="/assets/brand/sinawu-logo.png"
+                      alt="Logo SINAWU — Aksara Jawa Learning Platform"
+                      className="h-28 sm:h-32 w-auto object-contain drop-shadow-xs"
+                    />
                   </div>
 
-                  <div className="grid grid-cols-5 gap-2 py-2">
+                  <div className="grid grid-cols-5 gap-2 py-1">
                     {HANACARAKA_PREVIEW.map((item) => (
                       <Link
                         key={item.slug}

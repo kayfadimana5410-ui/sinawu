@@ -48,14 +48,14 @@ export function Layout() {
             {/* Brand Logo */}
             <Link
               to="/"
-              className="flex items-center gap-3 group focus:outline-none shrink-0"
+              className="flex items-center gap-2.5 group focus:outline-none shrink-0"
               onClick={() => setMobileOpen(false)}
             >
-              <div className="w-10 h-10 rounded-xl bg-[#35251E] text-[#E8D9BE] border border-[#B18A58] flex items-center justify-center shadow-sm group-hover:bg-[#674634] transition-colors">
-                <span className="aksara-jawa text-xl leading-none pt-0.5" aria-hidden="true">
-                  ꦱ
-                </span>
-              </div>
+              <img
+                src="/assets/brand/sinawu-icon.png"
+                alt="Logo SINAWU"
+                className="w-10 h-10 sm:w-11 sm:h-11 object-contain drop-shadow-xs group-hover:scale-105 transition-transform"
+              />
               <div className="leading-tight">
                 <span className="font-display font-bold text-lg tracking-wide text-[#35251E] block">
                   SINAWU
@@ -253,10 +253,12 @@ export function Layout() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             <div>
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-9 h-9 rounded-lg bg-[#B18A58]/20 border border-[#B18A58] flex items-center justify-center text-[#F8F2E8]">
-                  <span className="aksara-jawa text-lg" aria-hidden="true">
-                    ꦱ
-                  </span>
+                <div className="w-11 h-11 rounded-xl bg-[#F8F2E8] p-1 border border-[#B18A58] flex items-center justify-center shadow-xs shrink-0">
+                  <img
+                    src="/assets/brand/sinawu-icon.png"
+                    alt="Emblem SINAWU"
+                    className="w-full h-full object-contain"
+                  />
                 </div>
                 <div>
                   <h2 className="font-display font-bold text-base text-[#F8F2E8]">SINAWU</h2>

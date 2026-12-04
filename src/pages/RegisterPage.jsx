@@ -10,7 +10,6 @@ import {
   User,
   UserPlus,
 } from 'lucide-react';
-import { AksaraGlyph } from '../components/AksaraGlyph';
 import { ManuscriptFrame } from '../components/Ornaments';
 import { useLearning } from '../context/useLearning';
 import { isSupabaseConfigured } from '../services/api';
@@ -95,15 +94,11 @@ export function RegisterPage() {
       <ManuscriptFrame className="p-6 sm:p-10">
         <div className="space-y-6">
           <div className="text-center space-y-2">
-            <div className="inline-flex items-center justify-center rounded-2xl bg-[#F8F2E8] border border-[#DECBB0] p-2 mb-1">
-              <AksaraGlyph
-                character="ꦱ"
-                slug="sa"
-                categorySlug="nglegena"
-                title="Aksara Sa"
-                size="sm"
-              />
-            </div>
+            <img
+              src="/assets/brand/sinawu-icon.png"
+              alt="Logo SINAWU"
+              className="w-16 h-16 mx-auto object-contain drop-shadow-xs mb-1"
+            />
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#35251E]">
               Daftar Akun SINAWU
             </h1>
